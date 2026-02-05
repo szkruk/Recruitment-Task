@@ -18,19 +18,9 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
+        'first_name',
+        'last_name',
+        'phone'
     ];
 
     /**
@@ -41,8 +31,12 @@ class User extends Authenticatable
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'phone' => 'string',
         ];
+    }
+
+    public function emails()
+    {
+        return $this->hasMany(Email::class);
     }
 }
