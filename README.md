@@ -1,59 +1,181 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# User Management REST API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API dla zarządzania użytkownikami z wieloma adresami email. Zbudowane w Laravel 12.
 
-## About Laravel
+## Funkcjonalności
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- ✅ CRUD użytkowników (imię, nazwisko, telefon)
+- ✅ Wiele adresów email przypisanych do użytkownika
+- ✅ Wysyłka maili powitalnych na wszystkie adresy użytkownika
+- ✅ Walidacja danych wejściowych
+- ✅ REST API z JSON
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Wymagania
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2+
+- Composer
+- Docker & Docker Compose
 
-## Learning Laravel
+## Instalacja
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 1. Sklonuj repozytorium
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+git clone <repo-url>
+cd recruitment-task
+```
 
-## Laravel Sponsors
+### 2. Zainstaluj zależności
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer install
+```
 
-### Premium Partners
+### 3. Skonfiguruj środowisko
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+### 4. Uruchom Docker (PostgreSQL + MailHog)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+docker-compose up -d
+```
 
-## Code of Conduct
+### 5. Uruchom migracje
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate
+```
 
-## Security Vulnerabilities
+### 6. Uruchom serwer
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan serve
+```
 
-## License
+Aplikacja dostępna pod: `http://localhost:8000`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Uruchamianie testów
+
+### Szybki sposób (z Docker)
+
+```bash
+./scripts/run-tests.sh
+```
+
+Skrypt automatycznie:
+1. Uruchamia testową bazę PostgreSQL
+2. Wykonuje migracje
+3. Uruchamia testy
+4. Zatrzymuje kontener testowy
+
+### Ręcznie
+
+```bash
+php artisan test
+```
+
+## Endpointy API
+
+| Metoda | Endpoint | Opis |
+|--------|----------|------|
+| GET | `/api/users` | Lista wszystkich użytkowników |
+| POST | `/api/users` | Stwórz nowego użytkownika |
+| GET | `/api/users/{id}` | Pobierz użytkownika |
+| PUT | `/api/users/{id}` | Zaktualizuj użytkownika |
+| DELETE | `/api/users/{id}` | Usuń użytkownika |
+| POST | `/api/users/{id}/send-welcome-emails` | Wyślij maile powitalne |
+
+## Przykłady cURL
+
+### Stwórz użytkownika
+
+```bash
+curl -X POST http://localhost:8000/api/users \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "first_name": "Jan",
+    "last_name": "Kowalski",
+    "phone": "123456789",
+    "emails": ["jan@example.com", "jan.kowalski@example.com"]
+  }'
+```
+
+**Odpowiedź (201 Created):**
+```json
+{
+  "data": {
+    "id": 1,
+    "first_name": "Jan",
+    "last_name": "Kowalski",
+    "phone": "123456789",
+    "emails": ["jan@example.com", "jan.kowalski@example.com"]
+  }
+}
+```
+
+### Pobierz listę użytkowników
+
+```bash
+curl http://localhost:8000/api/users \
+  -H "Accept: application/json"
+```
+
+### Pobierz jednego użytkownika
+
+```bash
+curl http://localhost:8000/api/users/1 \
+  -H "Accept: application/json"
+```
+
+### Zaktualizuj użytkownika
+
+```bash
+curl -X PUT http://localhost:8000/api/users/1 \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "first_name": "Janusz",
+    "emails": ["nowy@example.com"]
+  }'
+```
+
+### Usuń użytkownika
+
+```bash
+curl -X DELETE http://localhost:8000/api/users/1 \
+  -H "Accept: application/json"
+```
+
+**Odpowiedź:** `204 No Content`
+
+### Wyślij maile powitalne
+
+```bash
+curl -X POST http://localhost:8000/api/users/1/send-welcome-emails \
+  -H "Accept: application/json"
+```
+
+**Odpowiedź:**
+```json
+{
+  "message": "Emails were sent successfully."
+}
+```
+
+## MailHog (podgląd maili)
+
+Otwórz w przeglądarce: `http://localhost:8025`
+
+Wszystkie wysłane maile są widoczne w interfejsie MailHog.
+
+## Technologie
+
+- Laravel 12
+- PostgreSQL
+- MailHog (dev mail server)
+- PHPUnit (testy)
